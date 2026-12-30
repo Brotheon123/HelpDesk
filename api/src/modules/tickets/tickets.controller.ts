@@ -13,3 +13,11 @@ export const list: RequestHandler = async (_req, res) => {
 export const getById: RequestHandler = async (req, res) => {
   res.json(await service.getById(ticketIdSchema.parse(req.params.id), res.locals.user));
 };
+
+export const assign: RequestHandler = async (req, res) => {
+  res.json(await service.assign(ticketIdSchema.parse(req.params.id), req.body.assigneeId));
+};
+
+export const changeStatus: RequestHandler = async (req, res) => {
+  res.json(await service.changeStatus(ticketIdSchema.parse(req.params.id), req.body.status));
+};

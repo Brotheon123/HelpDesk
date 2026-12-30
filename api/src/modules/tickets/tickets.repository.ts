@@ -57,3 +57,31 @@ export async function findTicket(ticketId: number): Promise<TicketRow | undefine
     .query<TicketRow>('SELECT * FROM dbo.Tickets WHERE TicketId = @ticketId');
   return result.recordset[0];
 }
+
+export async function setAssignee(ticketId: number, assigneeId: number): Promise<TicketRow | undefined> {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('ticketId', sql.Int, ticketId)
+    .input('assigneeId', sql.Int, assigneeId)
+    .query<TicketRow>(`
+      UPDATE dbo.Tickets SET AssigneeId = @assigneeId, UpdatedAt = SYSUTCDATETIME()
+      OUTPUT INSERTED.*
+      WHERE TicketId = @ticketId`);
+  return result.recordset[0];
+}
+
+// Only updates if the status is still "from", so two agents cannot overwrite each other.
+export async function setStatus(ticketId: number, from: string, to: string): Promise<TicketRow | undefined> {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('ticketId', sql.Int, ticketId)
+    .input('from', sql.VarChar(20), from)
+    .input('to', sql.VarChar(20), to)
+    .query<TicketRow>(`
+      UPDATE dbo.Tickets SET Status = @to, UpdatedAt = SYSUTCDATETIME()
+      OUTPUT INSERTED.*
+      WHERE TicketId = @ticketId AND Status = @from`);
+  return result.recordset[0];
+}
