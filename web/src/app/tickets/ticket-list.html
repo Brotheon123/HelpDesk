@@ -1,0 +1,27 @@
+<h1>Tickets</h1>
+<p><a routerLink="/tickets/new">New ticket</a></p>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+} @else if (tickets(); as list) {
+  <table>
+    <thead>
+      <tr><th>#</th><th>Title</th><th>Priority</th><th>Status</th><th>Created</th></tr>
+    </thead>
+    <tbody>
+      @for (ticket of list; track ticket.TicketId) {
+        <tr>
+          <td>{{ ticket.TicketId }}</td>
+          <td>{{ ticket.Title }}</td>
+          <td>{{ ticket.Priority }}</td>
+          <td>{{ ticket.Status === 'InProgress' ? 'In Progress' : ticket.Status }}</td>
+          <td>{{ ticket.CreatedAt | date: 'medium' }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5">No tickets yet.</td></tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <p>Loading...</p>
+}
