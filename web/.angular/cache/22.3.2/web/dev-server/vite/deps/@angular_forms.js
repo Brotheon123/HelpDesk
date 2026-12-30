@@ -1,7 +1,6 @@
 import { $c as Version, $n as Output, Bt as computed, Dn as Host, En as ElementRef, Gi as setClassMetadata, In as Input, Mc as InjectionToken, Mo as ɵɵgetInheritedFactory, Mr as afterNextRender, Nc as Injector, O as booleanAttribute, Ol as signal, Pl as ɵɵdefineInjector, Pn as Inject, Qn as Optional, Tc as EventEmitter, Yc as RuntimeError, ao as ɵɵdefineDirective, ba as ɵɵattribute, bc as DestroyRef, bi as isPromise, cl as formatRuntimeError, co as ɵɵdefineService, da as ɵɵProvidersFeature, dr as Service, es as ɵɵlistener, ir as Renderer2, la as ɵɵInheritDefinitionFeature, ll as forwardRef, lo as ɵɵdirectiveInject, ml as inject, oa as ɵɵControlFeature, oo as ɵɵdefineNgModule, pr as SkipSelf, qn as NgModule, qt as untracked, r as ChangeDetectorRef, sl as effect, tn as ApplicationRef, ua as ɵɵNgOnChangesFeature, ur as Self, wa as ɵɵclassProp, wn as Directive, xi as isSubscribable } from "./core-GCi1AQoG.js";
 import { Mn as from, Qn as Subject, cn as forkJoin, ur as Subscription, vn as map } from "./esm-zygcGv8F.js";
-import { i as getDOM } from "./_platform_location-chunk-B61TCxMS.js";
-import "./common-DnefONDr.js";
+import { s as getDOM } from "./_xhr-chunk-BiMBfGGG.js";
 // node_modules/@angular/forms/fesm2022/forms.mjs
 /**
 * @license Angular v22.3.4

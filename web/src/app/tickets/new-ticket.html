@@ -1,0 +1,25 @@
+<h1>New ticket</h1>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>Title <input formControlName="title" maxlength="150" /></label>
+  <label>Description <textarea formControlName="description" rows="5" maxlength="5000"></textarea></label>
+  <label>Category
+    <select formControlName="categoryId">
+      <option [ngValue]="0" disabled>Choose a category</option>
+      @for (category of categories(); track category.CategoryId) {
+        <option [ngValue]="category.CategoryId">{{ category.Name }}</option>
+      }
+    </select>
+  </label>
+  <label>Priority
+    <select formControlName="priority">
+      @for (priority of priorities; track priority) {
+        <option [value]="priority">{{ priority }}</option>
+      }
+    </select>
+  </label>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <button type="submit" [disabled]="form.invalid || busy()">Create ticket</button>
+</form>
+<p><a routerLink="/">Back to tickets</a></p>
