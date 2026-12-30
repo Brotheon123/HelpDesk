@@ -1,7 +1,8 @@
 import type { Role } from '../../middleware/auth';
 import { HttpError } from '../../middleware/errorHandler';
+import * as users from '../users/users.repository';
 import * as tickets from './tickets.repository';
-import type { CreateTicketInput } from './tickets.schema';
+import type { CreateTicketInput, TicketStatus } from './tickets.schema';
 
 export interface CurrentUser {
   userId: number;
@@ -24,5 +25,34 @@ export async function getById(ticketId: number, user: CurrentUser) {
   if (!ticket || (user.role === 'Requester' && ticket.RequesterId !== user.userId)) {
     throw new HttpError(404, 'Ticket not found');
   }
+  return ticket;
+}
+
+// Allowed moves. A resolved ticket can be reopened; a closed one is final.
+const NEXT: Record<string, TicketStatus[]> = {
+  Open: ['InProgress'],
+  InProgress: ['Resolved'],
+  Resolved: ['Closed', 'InProgress'],
+  Closed: [],
+};
+
+export async function assign(ticketId: number, assigneeId: number) {
+  const assignee = await users.findById(assigneeId);
+  if (!assignee || !assignee.IsActive || assignee.Role === 'Requester') {
+    throw new HttpError(400, 'Assignee must be an active agent or admin');
+  }
+  const ticket = await tickets.setAssignee(ticketId, assigneeId);
+  if (!ticket) throw new HttpError(404, 'Ticket not found');
+  return ticket;
+}
+
+export async function changeStatus(ticketId: number, status: TicketStatus) {
+  const current = await tickets.findTicket(ticketId);
+  if (!current) throw new HttpError(404, 'Ticket not found');
+  if (!NEXT[current.Status]?.includes(status)) {
+    throw new HttpError(409, `Cannot move a ticket from ${current.Status} to ${status}`);
+  }
+  const ticket = await tickets.setStatus(ticketId, current.Status, status);
+  if (!ticket) throw new HttpError(409, 'Ticket was changed by someone else. Reload and try again.');
   return ticket;
 }

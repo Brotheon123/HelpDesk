@@ -42,3 +42,27 @@ export async function createUser(email: string, displayName: string, passwordHas
       VALUES (@email, @displayName, @passwordHash)`);
   return result.recordset[0];
 }
+
+export async function listByRole(role: Role) {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('role', sql.VarChar(20), role)
+    .query(`
+      SELECT UserId, DisplayName, Email, Role FROM dbo.Users
+      WHERE Role = @role AND IsActive = 1 ORDER BY DisplayName`);
+  return result.recordset;
+}
+
+export async function setRole(userId: number, role: Role) {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('userId', sql.Int, userId)
+    .input('role', sql.VarChar(20), role)
+    .query(`
+      UPDATE dbo.Users SET Role = @role
+      OUTPUT INSERTED.UserId, INSERTED.DisplayName, INSERTED.Email, INSERTED.Role
+      WHERE UserId = @userId`);
+  return result.recordset[0];
+}
