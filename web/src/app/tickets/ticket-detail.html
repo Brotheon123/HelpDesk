@@ -16,6 +16,13 @@
     <dd>{{ category() }}</dd>
     <dt>Created</dt>
     <dd>{{ t.CreatedAt | date: 'medium' }}</dd>
+    <dt>Due</dt>
+    <dd [class.overdue]="isOverdue(t)">
+      {{ t.DueAt | date: 'medium' }}
+      @if (isOverdue(t)) {
+        <strong>Overdue</strong>
+      }
+    </dd>
     <dt>Updated</dt>
     <dd>{{ t.UpdatedAt | date: 'medium' }}</dd>
     <dt>Assigned to</dt>

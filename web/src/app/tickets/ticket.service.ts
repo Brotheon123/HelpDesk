@@ -13,6 +13,12 @@ export interface Ticket {
   AssigneeId: number | null;
   CreatedAt: string;
   UpdatedAt: string;
+  DueAt: string;
+}
+
+// Resolved and closed tickets are never shown as overdue.
+export function isOverdue(ticket: Ticket) {
+  return (ticket.Status === 'Open' || ticket.Status === 'InProgress') && Date.parse(ticket.DueAt) < Date.now();
 }
 
 export interface Staff {
@@ -44,7 +50,7 @@ export interface NewTicket {
 export class TicketService {
   private http = inject(HttpClient);
 
-  list(params: Record<string, string | number>) {
+  list(params: Record<string, string | number | boolean>) {
     return this.http.get<TicketPage>('/api/tickets', { params });
   }
 

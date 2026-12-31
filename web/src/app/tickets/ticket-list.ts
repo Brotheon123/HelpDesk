@@ -4,7 +4,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subject, catchError, debounceTime, map, merge, of, switchMap, tap } from 'rxjs';
-import { TicketPage, TicketService } from './ticket.service';
+import { TicketPage, TicketService, isOverdue } from './ticket.service';
 
 @Component({
   selector: 'app-ticket-list',
@@ -13,6 +13,7 @@ import { TicketPage, TicketService } from './ticket.service';
 })
 export class TicketList {
   private service = inject(TicketService);
+  protected readonly isOverdue = isOverdue;
   private page = 1;
   private pageChanges = new Subject<void>();
 
@@ -21,6 +22,7 @@ export class TicketList {
     status: [''],
     priority: [''],
     categoryId: [''],
+    overdue: [false],
     sort: ['newest'],
   });
   protected categories = toSignal(this.service.categories().pipe(catchError(() => of([]))), { initialValue: [] });
