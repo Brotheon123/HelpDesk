@@ -1,0 +1,15 @@
+<h2>History</h2>
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+<ul>
+  @for (entry of entries(); track entry.HistoryId) {
+    <li>
+      {{ entry.ChangedAt | date: 'medium' }}: {{ entry.ChangedBy }} changed
+      {{ entry.Field === 'Status' ? 'status' : 'assignee' }} from {{ label(entry.OldValue) }} to
+      {{ label(entry.NewValue) }}
+    </li>
+  } @empty {
+    <li>No changes yet.</li>
+  }
+</ul>

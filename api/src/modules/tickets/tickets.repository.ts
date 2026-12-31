@@ -58,30 +58,70 @@ export async function findTicket(ticketId: number): Promise<TicketRow | undefine
   return result.recordset[0];
 }
 
-export async function setAssignee(ticketId: number, assigneeId: number): Promise<TicketRow | undefined> {
+// Each change and its history row are saved in one transaction.
+export async function setAssignee(ticketId: number, assigneeId: number, changedById: number): Promise<TicketRow | undefined> {
   const pool = await getPool();
   const result = await pool
     .request()
     .input('ticketId', sql.Int, ticketId)
     .input('assigneeId', sql.Int, assigneeId)
+    .input('changedById', sql.Int, changedById)
     .query<TicketRow>(`
+      SET XACT_ABORT ON;
+      BEGIN TRANSACTION;
+      DECLARE @oldId INT =
+        (SELECT AssigneeId FROM dbo.Tickets WITH (UPDLOCK) WHERE TicketId = @ticketId);
+
       UPDATE dbo.Tickets SET AssigneeId = @assigneeId, UpdatedAt = SYSUTCDATETIME()
-      OUTPUT INSERTED.*
-      WHERE TicketId = @ticketId`);
+      WHERE TicketId = @ticketId AND (AssigneeId IS NULL OR AssigneeId <> @assigneeId);
+
+      IF @@ROWCOUNT = 1
+        INSERT INTO dbo.TicketHistory (TicketId, ChangedById, Field, OldValue, NewValue)
+        SELECT @ticketId, @changedById, 'Assignee',
+          (SELECT DisplayName FROM dbo.Users WHERE UserId = @oldId), DisplayName
+        FROM dbo.Users WHERE UserId = @assigneeId;
+      COMMIT;
+
+      SELECT * FROM dbo.Tickets WHERE TicketId = @ticketId;`);
   return result.recordset[0];
 }
 
 // Only updates if the status is still "from", so two agents cannot overwrite each other.
-export async function setStatus(ticketId: number, from: string, to: string): Promise<TicketRow | undefined> {
+export async function setStatus(ticketId: number, from: string, to: string, changedById: number): Promise<TicketRow | undefined> {
   const pool = await getPool();
   const result = await pool
     .request()
     .input('ticketId', sql.Int, ticketId)
     .input('from', sql.VarChar(20), from)
     .input('to', sql.VarChar(20), to)
+    .input('changedById', sql.Int, changedById)
     .query<TicketRow>(`
+      SET XACT_ABORT ON;
+      BEGIN TRANSACTION;
       UPDATE dbo.Tickets SET Status = @to, UpdatedAt = SYSUTCDATETIME()
-      OUTPUT INSERTED.*
-      WHERE TicketId = @ticketId AND Status = @from`);
+      WHERE TicketId = @ticketId AND Status = @from;
+      DECLARE @changed INT = @@ROWCOUNT;
+
+      IF @changed = 1
+        INSERT INTO dbo.TicketHistory (TicketId, ChangedById, Field, OldValue, NewValue)
+        VALUES (@ticketId, @changedById, 'Status', @from, @to);
+      COMMIT;
+
+      SELECT * FROM dbo.Tickets WHERE TicketId = @ticketId AND @changed = 1;`);
   return result.recordset[0];
+}
+
+export async function listHistory(ticketId: number, includeAssignee: boolean) {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('ticketId', sql.Int, ticketId)
+    .input('includeAssignee', sql.Bit, includeAssignee)
+    .query(`
+      SELECT h.HistoryId, h.Field, h.OldValue, h.NewValue, h.ChangedAt, u.DisplayName AS ChangedBy
+      FROM dbo.TicketHistory h
+      JOIN dbo.Users u ON u.UserId = h.ChangedById
+      WHERE h.TicketId = @ticketId AND (h.Field = 'Status' OR @includeAssignee = 1)
+      ORDER BY h.ChangedAt, h.HistoryId`);
+  return result.recordset;
 }

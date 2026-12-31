@@ -1,0 +1,30 @@
+<h2>Comments</h2>
+@for (comment of comments(); track comment.CommentId) {
+  <article class="comment" [class.internal]="comment.IsInternal">
+    <p>
+      <strong>{{ comment.AuthorName }}</strong> · {{ comment.CreatedAt | date: 'medium' }}
+      @if (comment.IsInternal) {
+        · Internal note
+      }
+    </p>
+    <p class="description">{{ comment.Body }}</p>
+  </article>
+} @empty {
+  <p>No comments yet.</p>
+}
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (closed()) {
+  <p>This ticket is closed.</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>Add a comment <textarea formControlName="body" rows="3" maxlength="2000"></textarea></label>
+    @if (isStaff()) {
+      <label class="check"><input type="checkbox" formControlName="isInternal" /> Internal note (staff only)</label>
+    }
+    <button type="submit" [disabled]="form.invalid || busy()">Post</button>
+  </form>
+}
