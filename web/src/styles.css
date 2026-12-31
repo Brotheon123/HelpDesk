@@ -7,3 +7,7 @@ textarea, select { font: inherit; padding: 0.5rem; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; }
 app-login, app-register, app-new-ticket { display: block; max-width: 24rem; margin: 0 auto; }
+.description { white-space: pre-wrap; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; }
+dd { margin: 0; }
+button + button { margin-left: 0.5rem; }
