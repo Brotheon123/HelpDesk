@@ -7,7 +7,7 @@ import { Observable, filter, forkJoin, switchMap, take } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { TicketComments } from './ticket-comments';
 import { TicketHistory } from './ticket-history';
-import { Category, Staff, Ticket, TicketService } from './ticket.service';
+import { Category, Staff, Ticket, TicketService, isOverdue } from './ticket.service';
 
 // Mirrors the API's rules, which are what actually enforce them.
 const ACTIONS: Record<Ticket['Status'], { label: string; to: Ticket['Status'] }[]> = {
@@ -26,6 +26,7 @@ const ACTIONS: Record<Ticket['Status'], { label: string; to: Ticket['Status'] }[
   templateUrl: './ticket-detail.html',
 })
 export class TicketDetail {
+  protected readonly isOverdue = isOverdue;
   private tickets = inject(TicketService);
   private auth = inject(AuthService);
   private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));

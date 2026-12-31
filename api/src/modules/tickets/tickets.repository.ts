@@ -13,6 +13,7 @@ export interface TicketRow {
   AssigneeId: number | null;
   CreatedAt: Date;
   UpdatedAt: Date;
+  DueAt: Date;
 }
 
 // Returns undefined when the category does not exist or is inactive.
@@ -38,6 +39,7 @@ export async function createTicket(input: CreateTicketInput, requesterId: number
 const ORDER_BY = {
   newest: 'CreatedAt DESC, TicketId DESC',
   oldest: 'CreatedAt, TicketId',
+  due: "CASE WHEN Status IN ('Open', 'InProgress') THEN 0 ELSE 1 END, DueAt, TicketId",
   priority: "CASE Priority WHEN 'Urgent' THEN 1 WHEN 'High' THEN 2 WHEN 'Medium' THEN 3 ELSE 4 END, CreatedAt, TicketId",
 };
 
@@ -67,6 +69,9 @@ export async function listTickets(query: ListQuery, requesterId?: number) {
   if (query.categoryId) {
     request.input('categoryId', sql.Int, query.categoryId);
     conditions.push('CategoryId = @categoryId');
+  }
+  if (query.overdue === 'true') {
+    conditions.push("Status IN ('Open', 'InProgress') AND DueAt < SYSUTCDATETIME()");
   }
   request.input('offset', sql.Int, (query.page - 1) * query.pageSize);
   request.input('pageSize', sql.Int, query.pageSize);
