@@ -17,3 +17,5 @@ label.check { display: flex; align-items: center; gap: 0.5rem; }
 form.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
 .pager { display: flex; align-items: center; gap: 1rem; }
 .overdue { color: #b00020; }
+.workload { margin-bottom: 0.75rem; }
+.bar { height: 0.75rem; background: #3b6fd4; }

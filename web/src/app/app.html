@@ -1,5 +1,8 @@
 @if (auth.user(); as user) {
   <header>
+    @if (user.role !== 'Requester') {
+      <a routerLink="/dashboard">Dashboard</a>
+    }
     <span>{{ user.displayName }} ({{ user.role }})</span>
     <button type="button" (click)="auth.logout()">Sign out</button>
   </header>
