@@ -1,0 +1,39 @@
+<p><a routerLink="/">Back to tickets</a></p>
+<h1>Dashboard</h1>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+} @else if (data(); as d) {
+  <dl>
+    <dt>Open</dt>
+    <dd>{{ count(d, 'Open') }}</dd>
+    <dt>In Progress</dt>
+    <dd>{{ count(d, 'InProgress') }}</dd>
+    <dt>Resolved</dt>
+    <dd>{{ count(d, 'Resolved') }}</dd>
+    <dt>Closed</dt>
+    <dd>{{ count(d, 'Closed') }}</dd>
+    <dt>Overdue</dt>
+    <dd [class.overdue]="d.overdue > 0">{{ d.overdue }}</dd>
+    <dt>Average resolution time</dt>
+    <dd>
+      @if (d.avgResolutionHours === null) {
+        No data yet
+      } @else {
+        {{ d.avgResolutionHours | number: '1.0-1' }} hours
+      }
+    </dd>
+  </dl>
+
+  <h2>Agent workload</h2>
+  @for (person of d.workload; track $index) {
+    <div class="workload">
+      <span>{{ person.Name }} ({{ person.Total }})</span>
+      <div class="bar" [style.width.%]="width(d, person.Total)"></div>
+    </div>
+  } @empty {
+    <p>No unfinished tickets.</p>
+  }
+} @else {
+  <p>Loading...</p>
+}

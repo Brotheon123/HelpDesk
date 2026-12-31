@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import { errorHandler } from './middleware/errorHandler';
 import { authRouter } from './modules/auth/auth.routes';
 import { categoriesRouter } from './modules/categories/categories.routes';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes';
 import { ticketsRouter } from './modules/tickets/tickets.routes';
 import { usersRouter } from './modules/users/users.routes';
 
@@ -17,5 +18,6 @@ app.use('/api/auth', authRouter);
 app.use('/api/categories', categoriesRouter);
 app.use('/api/tickets', ticketsRouter);
 app.use('/api/users', usersRouter);
+app.use('/api/dashboard', dashboardRouter);
 
 app.use(errorHandler);
