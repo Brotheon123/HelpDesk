@@ -23,10 +23,12 @@
       <option [value]="category.CategoryId">{{ category.Name }}</option>
     }
   </select>
+  <label class="check"><input type="checkbox" formControlName="overdue" /> Overdue only</label>
   <select formControlName="sort" aria-label="Sort by">
     <option value="newest">Newest first</option>
     <option value="oldest">Oldest first</option>
     <option value="priority">Highest priority</option>
+    <option value="due">Due soonest</option>
   </select>
 </form>
 
@@ -37,7 +39,7 @@
 @if (result(); as r) {
   <table>
     <thead>
-      <tr><th>#</th><th>Title</th><th>Priority</th><th>Status</th><th>Created</th></tr>
+      <tr><th>#</th><th>Title</th><th>Priority</th><th>Status</th><th>Created</th><th>Due</th></tr>
     </thead>
     <tbody>
       @for (ticket of r.items; track ticket.TicketId) {
@@ -47,9 +49,15 @@
           <td>{{ ticket.Priority }}</td>
           <td>{{ ticket.Status === 'InProgress' ? 'In Progress' : ticket.Status }}</td>
           <td>{{ ticket.CreatedAt | date: 'medium' }}</td>
+          <td [class.overdue]="isOverdue(ticket)">
+            {{ ticket.DueAt | date: 'medium' }}
+            @if (isOverdue(ticket)) {
+              <strong>Overdue</strong>
+            }
+          </td>
         </tr>
       } @empty {
-        <tr><td colspan="5">No matching tickets.</td></tr>
+        <tr><td colspan="6">No matching tickets.</td></tr>
       }
     </tbody>
   </table>

@@ -49,7 +49,7 @@ it('creates tickets and keeps requesters to their own', async () => {
 
 it('rejects bad input', async () => {
   const auth = bearer(1, 'Requester');
-  for (const query of ['page=0', 'pageSize=500', 'status=Nope', 'sort=drop']) {
+  for (const query of ['page=0', 'pageSize=500', 'status=Nope', 'sort=drop', 'overdue=maybe']) {
     expect((await request(app).get(`/api/tickets?${query}`).set('Authorization', auth)).status).toBe(400);
   }
   const badCategory = { title: 'a', description: 'b', categoryId: 99 };

@@ -29,7 +29,8 @@ export const listQuerySchema = z.object({
   status: optional(z.enum(['Open', 'InProgress', 'Resolved', 'Closed'])),
   priority: optional(z.enum(['Low', 'Medium', 'High', 'Urgent'])),
   categoryId: optional(z.coerce.number().int().positive().max(2147483647)),
-  sort: z.enum(['newest', 'oldest', 'priority']).default('newest'),
+  overdue: optional(z.enum(['true', 'false'])),
+  sort: z.enum(['newest', 'oldest', 'priority', 'due']).default('newest'),
   page: z.coerce.number().int().min(1).max(100000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(10),
 });
