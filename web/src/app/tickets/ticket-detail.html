@@ -1,0 +1,45 @@
+<p><a routerLink="/">Back to tickets</a></p>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (ticket(); as t) {
+  <h1>#{{ t.TicketId }} {{ t.Title }}</h1>
+  <p class="description">{{ t.Description }}</p>
+  <dl>
+    <dt>Status</dt>
+    <dd>{{ t.Status === 'InProgress' ? 'In Progress' : t.Status }}</dd>
+    <dt>Priority</dt>
+    <dd>{{ t.Priority }}</dd>
+    <dt>Category</dt>
+    <dd>{{ category() }}</dd>
+    <dt>Created</dt>
+    <dd>{{ t.CreatedAt | date: 'medium' }}</dd>
+    <dt>Updated</dt>
+    <dd>{{ t.UpdatedAt | date: 'medium' }}</dd>
+    <dt>Assigned to</dt>
+    <dd>
+      @if (isStaff()) {
+        <select #assignee aria-label="Assigned to" [disabled]="busy()" (change)="assign(assignee.value)">
+          <option value="" disabled [selected]="t.AssigneeId === null">Unassigned</option>
+          @for (person of staff(); track person.UserId) {
+            <option [value]="person.UserId" [selected]="person.UserId === t.AssigneeId">
+              {{ person.DisplayName }} ({{ person.Role }})
+            </option>
+          }
+        </select>
+      } @else {
+        {{ t.AssigneeId === null ? 'Not yet assigned' : 'Assigned' }}
+      }
+    </dd>
+  </dl>
+
+  @if (isStaff()) {
+    @for (action of actions(); track action.to) {
+      <button type="button" [disabled]="busy()" (click)="setStatus(action.to)">{{ action.label }}</button>
+    }
+  }
+} @else if (!error()) {
+  <p>Loading...</p>
+}

@@ -10,7 +10,15 @@ export interface Ticket {
   CategoryId: number;
   Priority: Priority;
   Status: 'Open' | 'InProgress' | 'Resolved' | 'Closed';
+  AssigneeId: number | null;
   CreatedAt: string;
+  UpdatedAt: string;
+}
+
+export interface Staff {
+  UserId: number;
+  DisplayName: string;
+  Role: 'Agent' | 'Admin';
 }
 
 export interface Category {
@@ -31,6 +39,22 @@ export class TicketService {
 
   list() {
     return this.http.get<Ticket[]>('/api/tickets');
+  }
+
+  get(id: number) {
+    return this.http.get<Ticket>(`/api/tickets/${id}`);
+  }
+
+  staff(role: Staff['Role']) {
+    return this.http.get<Staff[]>('/api/users', { params: { role } });
+  }
+
+  assign(id: number, assigneeId: number) {
+    return this.http.patch<Ticket>(`/api/tickets/${id}/assignee`, { assigneeId });
+  }
+
+  setStatus(id: number, status: Ticket['Status']) {
+    return this.http.patch<Ticket>(`/api/tickets/${id}/status`, { status });
   }
 
   create(ticket: NewTicket) {
