@@ -1,15 +1,46 @@
 <h1>Tickets</h1>
 <p><a routerLink="/tickets/new">New ticket</a></p>
 
+<form class="filters" [formGroup]="filters" (submit)="$event.preventDefault()">
+  <input formControlName="search" type="search" placeholder="Search" aria-label="Search" maxlength="100" />
+  <select formControlName="status" aria-label="Status">
+    <option value="">All statuses</option>
+    <option value="Open">Open</option>
+    <option value="InProgress">In Progress</option>
+    <option value="Resolved">Resolved</option>
+    <option value="Closed">Closed</option>
+  </select>
+  <select formControlName="priority" aria-label="Priority">
+    <option value="">All priorities</option>
+    <option>Low</option>
+    <option>Medium</option>
+    <option>High</option>
+    <option>Urgent</option>
+  </select>
+  <select formControlName="categoryId" aria-label="Category">
+    <option value="">All categories</option>
+    @for (category of categories(); track category.CategoryId) {
+      <option [value]="category.CategoryId">{{ category.Name }}</option>
+    }
+  </select>
+  <select formControlName="sort" aria-label="Sort by">
+    <option value="newest">Newest first</option>
+    <option value="oldest">Oldest first</option>
+    <option value="priority">Highest priority</option>
+  </select>
+</form>
+
 @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
-} @else if (tickets(); as list) {
+}
+
+@if (result(); as r) {
   <table>
     <thead>
       <tr><th>#</th><th>Title</th><th>Priority</th><th>Status</th><th>Created</th></tr>
     </thead>
     <tbody>
-      @for (ticket of list; track ticket.TicketId) {
+      @for (ticket of r.items; track ticket.TicketId) {
         <tr>
           <td>{{ ticket.TicketId }}</td>
           <td><a [routerLink]="['/tickets', ticket.TicketId]">{{ ticket.Title }}</a></td>
@@ -18,10 +49,15 @@
           <td>{{ ticket.CreatedAt | date: 'medium' }}</td>
         </tr>
       } @empty {
-        <tr><td colspan="5">No tickets yet.</td></tr>
+        <tr><td colspan="5">No matching tickets.</td></tr>
       }
     </tbody>
   </table>
-} @else {
+  <p class="pager">
+    <button type="button" [disabled]="r.page <= 1" (click)="goTo(r.page - 1)">Previous</button>
+    <span>Page {{ r.page }} of {{ pages() }} ({{ r.total }} tickets)</span>
+    <button type="button" [disabled]="r.page >= pages()" (click)="goTo(r.page + 1)">Next</button>
+  </p>
+} @else if (!error()) {
   <p>Loading...</p>
 }

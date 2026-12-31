@@ -21,6 +21,13 @@ export interface Staff {
   Role: 'Agent' | 'Admin';
 }
 
+export interface TicketPage {
+  items: Ticket[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export interface Category {
   CategoryId: number;
   Name: string;
@@ -37,8 +44,8 @@ export interface NewTicket {
 export class TicketService {
   private http = inject(HttpClient);
 
-  list() {
-    return this.http.get<Ticket[]>('/api/tickets');
+  list(params: Record<string, string | number>) {
+    return this.http.get<TicketPage>('/api/tickets', { params });
   }
 
   get(id: number) {

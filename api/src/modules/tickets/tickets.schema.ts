@@ -20,3 +20,18 @@ export const statusSchema = z.object({
 });
 
 export type TicketStatus = z.infer<typeof statusSchema>['status'];
+
+// Query string values arrive as text. Empty means "no filter".
+const optional = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
+
+export const listQuerySchema = z.object({
+  search: optional(z.string().trim().max(100)),
+  status: optional(z.enum(['Open', 'InProgress', 'Resolved', 'Closed'])),
+  priority: optional(z.enum(['Low', 'Medium', 'High', 'Urgent'])),
+  categoryId: optional(z.coerce.number().int().positive().max(2147483647)),
+  sort: z.enum(['newest', 'oldest', 'priority']).default('newest'),
+  page: z.coerce.number().int().min(1).max(100000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(10),
+});
+
+export type ListQuery = z.infer<typeof listQuerySchema>;

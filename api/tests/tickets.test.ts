@@ -10,7 +10,10 @@ vi.mock('../src/modules/tickets/tickets.repository', () => ({
     rows.push(ticket);
     return ticket;
   },
-  listTickets: async (id?: number) => rows.filter((t) => id === undefined || t.RequesterId === id),
+  listTickets: async (_query: unknown, id?: number) => {
+    const items = rows.filter((t) => id === undefined || t.RequesterId === id);
+    return { items, total: items.length };
+  },
   findTicket: async (id: number) => rows.find((t) => t.TicketId === id),
 }));
 
@@ -36,16 +39,19 @@ it('creates tickets and keeps requesters to their own', async () => {
   expect(created.body.Priority).toBe('Medium');
 
   const other = bearer(2, 'Requester');
-  expect((await request(app).get('/api/tickets').set('Authorization', other)).body).toEqual([]);
+  expect((await request(app).get('/api/tickets').set('Authorization', other)).body.items).toEqual([]);
   expect((await request(app).get('/api/tickets/1').set('Authorization', other)).status).toBe(404);
 
   const agent = bearer(3, 'Agent');
-  expect((await request(app).get('/api/tickets').set('Authorization', agent)).body).toHaveLength(1);
+  expect((await request(app).get('/api/tickets').set('Authorization', agent)).body.items).toHaveLength(1);
   expect((await request(app).get('/api/tickets/1').set('Authorization', agent)).status).toBe(200);
 });
 
 it('rejects bad input', async () => {
   const auth = bearer(1, 'Requester');
+  for (const query of ['page=0', 'pageSize=500', 'status=Nope', 'sort=drop']) {
+    expect((await request(app).get(`/api/tickets?${query}`).set('Authorization', auth)).status).toBe(400);
+  }
   const badCategory = { title: 'a', description: 'b', categoryId: 99 };
   expect((await request(app).post('/api/tickets').set('Authorization', auth).send(badCategory)).status).toBe(400);
   expect((await request(app).get('/api/tickets/abc').set('Authorization', auth)).status).toBe(400);
