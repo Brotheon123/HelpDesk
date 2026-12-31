@@ -1,6 +1,6 @@
 import sql from 'mssql';
 import { getPool } from '../../config/db';
-import type { CreateTicketInput } from './tickets.schema';
+import type { CreateTicketInput, ListQuery } from './tickets.schema';
 
 export interface TicketRow {
   TicketId: number;
@@ -34,19 +34,51 @@ export async function createTicket(input: CreateTicketInput, requesterId: number
   return result.recordset[0];
 }
 
+// Fixed list of sort clauses, so user input never becomes part of the SQL.
+const ORDER_BY = {
+  newest: 'CreatedAt DESC, TicketId DESC',
+  oldest: 'CreatedAt, TicketId',
+  priority: "CASE Priority WHEN 'Urgent' THEN 1 WHEN 'High' THEN 2 WHEN 'Medium' THEN 3 ELSE 4 END, CreatedAt, TicketId",
+};
+
 // Pass a requesterId to limit the list to that person's tickets.
-export async function listTickets(requesterId?: number): Promise<TicketRow[]> {
+export async function listTickets(query: ListQuery, requesterId?: number) {
   const pool = await getPool();
   const request = pool.request();
-  let where = '';
+  const conditions: string[] = [];
+
   if (requesterId !== undefined) {
     request.input('requesterId', sql.Int, requesterId);
-    where = 'WHERE RequesterId = @requesterId';
+    conditions.push('RequesterId = @requesterId');
   }
-  const result = await request.query<TicketRow>(
-    `SELECT * FROM dbo.Tickets ${where} ORDER BY CreatedAt DESC, TicketId DESC`,
-  );
-  return result.recordset;
+  if (query.search) {
+    // Treat %, _ and [ as ordinary characters.
+    request.input('search', sql.NVarChar(310), `%${query.search.replace(/[%_[\\]/g, '\\$&')}%`);
+    conditions.push("(Title LIKE @search ESCAPE '\\' OR Description LIKE @search ESCAPE '\\')");
+  }
+  if (query.status) {
+    request.input('status', sql.VarChar(20), query.status);
+    conditions.push('Status = @status');
+  }
+  if (query.priority) {
+    request.input('priority', sql.VarChar(10), query.priority);
+    conditions.push('Priority = @priority');
+  }
+  if (query.categoryId) {
+    request.input('categoryId', sql.Int, query.categoryId);
+    conditions.push('CategoryId = @categoryId');
+  }
+  request.input('offset', sql.Int, (query.page - 1) * query.pageSize);
+  request.input('pageSize', sql.Int, query.pageSize);
+
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const result = await request.query(`
+    SELECT COUNT(*) AS Total FROM dbo.Tickets ${where};
+    SELECT * FROM dbo.Tickets ${where}
+    ORDER BY ${ORDER_BY[query.sort]}
+    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;`);
+  const [count, items] = result.recordsets as unknown as [{ Total: number }[], TicketRow[]];
+  return { items, total: count[0].Total };
 }
 
 export async function findTicket(ticketId: number): Promise<TicketRow | undefined> {

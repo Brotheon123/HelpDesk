@@ -2,7 +2,7 @@ import type { Role } from '../../middleware/auth';
 import { HttpError } from '../../middleware/errorHandler';
 import * as users from '../users/users.repository';
 import * as tickets from './tickets.repository';
-import type { CreateTicketInput, TicketStatus } from './tickets.schema';
+import type { CreateTicketInput, ListQuery, TicketStatus } from './tickets.schema';
 
 export interface CurrentUser {
   userId: number;
@@ -15,8 +15,9 @@ export async function create(input: CreateTicketInput, user: CurrentUser) {
   return ticket;
 }
 
-export function list(user: CurrentUser) {
-  return tickets.listTickets(user.role === 'Requester' ? user.userId : undefined);
+export async function list(query: ListQuery, user: CurrentUser) {
+  const result = await tickets.listTickets(query, user.role === 'Requester' ? user.userId : undefined);
+  return { ...result, page: query.page, pageSize: query.pageSize };
 }
 
 export async function getById(ticketId: number, user: CurrentUser) {
