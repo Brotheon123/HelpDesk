@@ -15,9 +15,13 @@ export const getById: RequestHandler = async (req, res) => {
 };
 
 export const assign: RequestHandler = async (req, res) => {
-  res.json(await service.assign(ticketIdSchema.parse(req.params.id), req.body.assigneeId));
+  res.json(await service.assign(ticketIdSchema.parse(req.params.id), req.body.assigneeId, res.locals.user.userId));
 };
 
 export const changeStatus: RequestHandler = async (req, res) => {
-  res.json(await service.changeStatus(ticketIdSchema.parse(req.params.id), req.body.status));
+  res.json(await service.changeStatus(ticketIdSchema.parse(req.params.id), req.body.status, res.locals.user.userId));
+};
+
+export const history: RequestHandler = async (req, res) => {
+  res.json(await service.history(ticketIdSchema.parse(req.params.id), res.locals.user));
 };

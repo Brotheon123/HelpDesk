@@ -5,6 +5,8 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, filter, forkJoin, switchMap, take } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+import { TicketComments } from './ticket-comments';
+import { TicketHistory } from './ticket-history';
 import { Category, Staff, Ticket, TicketService } from './ticket.service';
 
 // Mirrors the API's rules, which are what actually enforce them.
@@ -20,7 +22,7 @@ const ACTIONS: Record<Ticket['Status'], { label: string; to: Ticket['Status'] }[
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, TicketComments, TicketHistory],
   templateUrl: './ticket-detail.html',
 })
 export class TicketDetail {

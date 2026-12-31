@@ -11,3 +11,6 @@ app-login, app-register, app-new-ticket { display: block; max-width: 24rem; marg
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; }
 dd { margin: 0; }
 button + button { margin-left: 0.5rem; }
+.comment { border-top: 1px solid #ddd; }
+.comment.internal { background: #fff8e1; padding: 0 0.5rem; }
+label.check { display: flex; align-items: center; gap: 0.5rem; }
